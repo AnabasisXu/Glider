@@ -59,7 +59,8 @@ import 'app_localizations_en.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -67,7 +68,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -79,7 +81,8 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
     delegate,
     GlobalMaterialLocalizations.delegate,
     GlobalCupertinoLocalizations.delegate,
@@ -87,9 +90,7 @@ abstract class AppLocalizations {
   ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en')
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
 
   /// No description provided for @appName.
   ///
@@ -396,6 +397,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exported to {path}'**
   String exportFavoritesSuccess(String path);
+
+  /// No description provided for @serverSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Server sync'**
+  String get serverSync;
+
+  /// No description provided for @serverSyncDialogDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploads every favorite as one TSV file. Saving replaces the file on the server.'**
+  String get serverSyncDialogDescription;
+
+  /// No description provided for @serverSyncEndpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync target'**
+  String get serverSyncEndpoint;
+
+  /// No description provided for @serverSyncEndpointHint.
+  ///
+  /// In en, this message translates to:
+  /// **'http://host/glider-sync/key/glider_favorites.tsv'**
+  String get serverSyncEndpointHint;
+
+  /// No description provided for @serverSyncToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Access token'**
+  String get serverSyncToken;
+
+  /// No description provided for @serverSyncTokenHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent as Authorization: Bearer <token>'**
+  String get serverSyncTokenHelper;
+
+  /// No description provided for @serverSyncInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a full http(s) URL and a token'**
+  String get serverSyncInvalid;
+
+  /// No description provided for @serverSyncDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable'**
+  String get serverSyncDisable;
+
+  /// No description provided for @serverSyncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get serverSyncNow;
+
+  /// No description provided for @serverSyncNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never synced'**
+  String get serverSyncNever;
+
+  /// No description provided for @serverSyncNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Not configured'**
+  String get serverSyncNotConfigured;
+
+  /// No description provided for @serverSyncLastSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced {time}'**
+  String serverSyncLastSynced(String time);
+
+  /// No description provided for @serverSyncFailedWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed: {error}'**
+  String serverSyncFailedWith(String error);
+
+  /// No description provided for @serverSyncSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced {rows} favorites'**
+  String serverSyncSucceeded(int rows);
+
+  /// No description provided for @serverSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed'**
+  String get serverSyncFailed;
 
   /// No description provided for @clearVisited.
   ///
@@ -896,7 +987,8 @@ abstract class AppLocalizations {
   String get purrfect;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -905,24 +997,23 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['en'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
-
-
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'en': return AppLocalizationsEn();
+    case 'en':
+      return AppLocalizationsEn();
   }
 
   throw FlutterError(
-    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-    'an issue with the localizations generation tool. Please file an issue '
-    'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.'
-  );
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }

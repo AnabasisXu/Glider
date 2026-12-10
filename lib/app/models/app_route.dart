@@ -8,6 +8,7 @@ enum AppRoute {
   settings,
   themeColorDialog(parent: settings),
   filtersDialog(parent: settings),
+  syncSettingsDialog(parent: settings),
   submit,
   item,
   edit(parent: item),

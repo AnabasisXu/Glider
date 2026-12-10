@@ -16,6 +16,8 @@ import 'package:glider/stories_search/models/search_type.dart';
 import 'package:glider/story_item_search/bloc/story_item_search_bloc.dart';
 import 'package:glider/story_similar/cubit/story_similar_cubit.dart';
 import 'package:glider/submit/cubit/submit_cubit.dart';
+import 'package:glider/sync/sync_service.dart';
+import 'package:glider/sync/sync_token_store.dart';
 import 'package:glider/user/cubit/user_cubit.dart';
 import 'package:glider/user_item_search/bloc/user_item_search_bloc.dart';
 import 'package:glider_data/glider_data.dart';
@@ -120,7 +122,12 @@ class AppContainer {
       (id) => StoryItemSearchBloc(itemRepository, id: id),
       (id) => EditCubit(itemRepository, itemInteractionRepository, id: id),
       (id) => ReplyCubit(itemRepository, itemInteractionRepository, id: id),
-      FavoritesCubit(itemInteractionRepository, itemRepository),
+      FavoritesCubit(
+        itemInteractionRepository,
+        itemRepository,
+        SyncService(httpClient),
+        const SyncTokenStore(flutterSecureStorage),
+      ),
       InboxCubit(itemRepository, authRepository),
       (username) => UserCubit(
         userRepository,

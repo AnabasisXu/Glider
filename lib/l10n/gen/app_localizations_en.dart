@@ -31,7 +31,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whatsNew => 'What\'s new';
 
   @override
-  String get whatsNewDescription => '> “It’s important to remember that when you start from scratch there is *absolutely no reason* to believe that you are going to do a better job than you did the first time.” — *Joel Spolsky*\n\nWelcome to the new Glider for Hacker News!\n\nDefying rationality, this update is the result of a *Thing You Should Never Do* [0]: rewriting the code from scratch. Accompanying this change is a UI overhaul, based on the Material 3 design system.\n\nLogin and registration is now deferred to the Hacker News website for increased security and reliability. This unfortunately necessitates logging in again, once.\n\nOverall, most users should feel at home quickly, although not every feature survived the metamorphosis, for varying reasons. Please provide feature requests and bug reports through the issue tracker [1].\n---\n[0]: https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/\n\n[1]: https://github.com/Mosc/Glider/issues';
+  String get whatsNewDescription =>
+      '> “It’s important to remember that when you start from scratch there is *absolutely no reason* to believe that you are going to do a better job than you did the first time.” — *Joel Spolsky*\n\nWelcome to the new Glider for Hacker News!\n\nDefying rationality, this update is the result of a *Thing You Should Never Do* [0]: rewriting the code from scratch. Accompanying this change is a UI overhaul, based on the Material 3 design system.\n\nLogin and registration is now deferred to the Hacker News website for increased security and reliability. This unfortunately necessitates logging in again, once.\n\nOverall, most users should feel at home quickly, although not every feature survived the metamorphosis, for varying reasons. Please provide feature requests and bug reports through the issue tracker [1].\n---\n[0]: https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/\n\n[1]: https://github.com/Mosc/Glider/issues';
 
   @override
   String get explore => 'Explore';
@@ -61,7 +62,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pureBackground => 'Pure background';
 
   @override
-  String get pureBackgroundDescription => 'White on light theme, black on dark theme';
+  String get pureBackgroundDescription =>
+      'White on light theme, black on dark theme';
 
   @override
   String get font => 'Font';
@@ -79,7 +81,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get largeStoryStyle => 'Large stories';
 
   @override
-  String get largeStoryStyleDescription => 'Shows URL, larger title, larger favicon';
+  String get largeStoryStyleDescription =>
+      'Shows URL, larger title, larger favicon';
 
   @override
   String get favicons => 'Story favicons';
@@ -112,7 +115,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get threadNavigation => 'Thread navigation';
 
   @override
-  String get threadNavigationDescription => 'Allows jumps between top-level comments';
+  String get threadNavigationDescription =>
+      'Allows jumps between top-level comments';
 
   @override
   String get downvoting => 'Downvoting';
@@ -124,7 +128,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inAppBrowser => 'Custom tabs';
 
   @override
-  String get inAppBrowserDescription => 'Opens links in in-app browser if possible';
+  String get inAppBrowserDescription =>
+      'Opens links in in-app browser if possible';
 
   @override
   String get navigationDrawer => 'Navigation drawer';
@@ -162,6 +167,62 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get serverSync => 'Server sync';
+
+  @override
+  String get serverSyncDialogDescription =>
+      'Uploads every favorite as one TSV file. Saving replaces the file on the server.';
+
+  @override
+  String get serverSyncEndpoint => 'Sync target';
+
+  @override
+  String get serverSyncEndpointHint =>
+      'http://host/glider-sync/key/glider_favorites.tsv';
+
+  @override
+  String get serverSyncToken => 'Access token';
+
+  @override
+  String get serverSyncTokenHelper => 'Sent as Authorization: Bearer <token>';
+
+  @override
+  String get serverSyncInvalid => 'Enter a full http(s) URL and a token';
+
+  @override
+  String get serverSyncDisable => 'Disable';
+
+  @override
+  String get serverSyncNow => 'Sync now';
+
+  @override
+  String get serverSyncNever => 'Never synced';
+
+  @override
+  String get serverSyncNotConfigured => 'Not configured';
+
+  @override
+  String serverSyncLastSynced(String time) {
+    return 'Last synced $time';
+  }
+
+  @override
+  String serverSyncFailedWith(String error) {
+    return 'Sync failed: $error';
+  }
+
+  @override
+  String serverSyncSucceeded(int rows) {
+    final intl.NumberFormat rowsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String rowsString = rowsNumberFormat.format(rows);
+    return 'Synced $rowsString favorites';
+  }
+
+  @override
+  String get serverSyncFailed => 'Sync failed';
+
+  @override
   String get clearVisited => 'Clear read statuses';
 
   @override
@@ -192,7 +253,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get login => 'Log in';
 
   @override
-  String get authDescription => 'Log in on Hacker News below. The session cookie will be securely saved and used for requests that require authentication. This app will not have access to your password.';
+  String get authDescription =>
+      'Log in on Hacker News below. The session cookie will be securely saved and used for requests that require authentication. This app will not have access to your password.';
 
   @override
   String get termsOfUseYc => 'Terms of use (YC)';
@@ -300,7 +362,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get synchronizing => 'Synchronizing...';
 
   @override
-  String get synchronizeDescription => 'Interactions performed from within Glider are pushed to your account, but it is not aware of changes made through other channels, such as the website itself.\n\n\"Synchronize\" manually pulls the votes, favorites and flags from your account and updates the app accordingly.\n\nNote that any local-only favorites created before logging in will be overwritten.';
+  String get synchronizeDescription =>
+      'Interactions performed from within Glider are pushed to your account, but it is not aware of changes made through other channels, such as the website itself.\n\n\"Synchronize\" manually pulls the votes, favorites and flags from your account and updates the app accordingly.\n\nNote that any local-only favorites created before logging in will be overwritten.';
 
   @override
   String get block => 'Block';
@@ -400,7 +463,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dateRangeCustomMulti(DateTime startDate, DateTime endDate) {
-    final intl.DateFormat startDateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final intl.DateFormat startDateDateFormat =
+        intl.DateFormat.yMMMd(localeName);
     final String startDateString = startDateDateFormat.format(startDate);
     final intl.DateFormat endDateDateFormat = intl.DateFormat.yMMMd(localeName);
     final String endDateString = endDateDateFormat.format(endDate);

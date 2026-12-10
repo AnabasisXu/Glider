@@ -11,3 +11,13 @@ final class FavoritesExportedEvent implements FavoritesCubitEvent {
 
   final String path;
 }
+
+final class FavoritesSyncedEvent implements FavoritesCubitEvent {
+  const FavoritesSyncedEvent(this.rows);
+
+  final int rows;
+}
+
+final class FavoritesSyncFailedEvent implements FavoritesCubitEvent {
+  const FavoritesSyncFailedEvent();
+}

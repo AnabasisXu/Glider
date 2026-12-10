@@ -58,6 +58,42 @@
             }
         }
     },
+    "serverSync": "Server sync",
+    "serverSyncDialogDescription": "Uploads every favorite as one TSV file. Saving replaces the file on the server.",
+    "serverSyncEndpoint": "Sync target",
+    "serverSyncEndpointHint": "http://host/glider-sync/key/glider_favorites.tsv",
+    "serverSyncToken": "Access token",
+    "serverSyncTokenHelper": "Sent as Authorization: Bearer <token>",
+    "serverSyncInvalid": "Enter a full http(s) URL and a token",
+    "serverSyncDisable": "Disable",
+    "serverSyncNow": "Sync now",
+    "serverSyncNever": "Never synced",
+    "serverSyncNotConfigured": "Not configured",
+    "serverSyncLastSynced": "Last synced {time}",
+    "@serverSyncLastSynced": {
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "serverSyncFailedWith": "Sync failed: {error}",
+    "@serverSyncFailedWith": {
+        "placeholders": {
+            "error": {
+                "type": "String"
+            }
+        }
+    },
+    "serverSyncSucceeded": "Synced {rows} favorites",
+    "@serverSyncSucceeded": {
+        "placeholders": {
+            "rows": {
+                "type": "int"
+            }
+        }
+    },
+    "serverSyncFailed": "Sync failed",
     "clearVisited": "Clear read statuses",
     "about": "About",
     "appVersion": "App version",

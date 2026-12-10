@@ -63,6 +63,18 @@ class _FavoritesShellPageState extends State<FavoritesShellPage> {
               content: Text(context.l10n.exportFavoritesSuccess(path)),
             ),
           ),
+        FavoritesSyncedEvent(:final rows) =>
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(context.l10n.serverSyncSucceeded(rows)),
+            ),
+          ),
+        FavoritesSyncFailedEvent() =>
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(context.l10n.serverSyncFailed),
+            ),
+          ),
       },
       child: Material(
         type: MaterialType.transparency,
@@ -114,6 +126,17 @@ class _SliverFavoritesAppBar extends StatelessWidget {
           icon: const Icon(Icons.download_outlined),
           tooltip: context.l10n.exportFavorites,
           onPressed: _favoritesCubit.exportFavorites,
+        ),
+        BlocBuilder<FavoritesCubit, FavoritesState>(
+          bloc: _favoritesCubit,
+          builder: (context, favoritesState) =>
+              favoritesState.syncEndpoint != null
+                  ? IconButton(
+                      icon: const Icon(Icons.cloud_upload_outlined),
+                      tooltip: context.l10n.serverSyncNow,
+                      onPressed: () => unawaited(_favoritesCubit.syncNow()),
+                    )
+                  : const SizedBox.shrink(),
         ),
         BlocBuilder<AuthCubit, AuthState>(
           bloc: _authCubit,

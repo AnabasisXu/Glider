@@ -25,6 +25,13 @@ jobs:
           cache: gradle
       - name: Run static analysis checks
         run: melos lint
+      - name: Run server sync tests
+        run: >
+          fvm flutter test
+          test/sync
+          test/favorites/favorite_rows_loader_test.dart
+          test/favorites/favorites_export_button_test.dart
+          test/settings/favorite_export_test.dart
       - name: Build Android APK (profile)
         run: fvm flutter build apk --profile
       - name: Upload APK (profile) artifact

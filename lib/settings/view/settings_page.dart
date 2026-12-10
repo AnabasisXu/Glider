@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_presentation/bloc_presentation.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart' hide ThemeMode;
@@ -7,6 +9,7 @@ import 'package:glider/common/constants/app_spacing.dart';
 import 'package:glider/common/constants/app_uris.dart';
 import 'package:glider/common/extensions/uri_extension.dart';
 import 'package:glider/common/widgets/preview_card.dart';
+import 'package:glider/favorites/cubit/favorites_cubit.dart';
 import 'package:glider/item/models/item_style.dart';
 import 'package:glider/item/models/vote_type.dart';
 import 'package:glider/item/widgets/item_data_tile.dart';
@@ -18,11 +21,17 @@ import 'package:glider/settings/widgets/menu_list_tile.dart';
 import 'package:glider_domain/glider_domain.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_color_utilities/material_color_utilities.dart';
+import 'package:relative_time/relative_time.dart';
 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage(this._settingsCubit, {super.key});
+  const SettingsPage(
+    this._settingsCubit,
+    this._favoritesCubit, {
+    super.key,
+  });
 
   final SettingsCubit _settingsCubit;
+  final FavoritesCubit _favoritesCubit;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +42,7 @@ class SettingsPage extends StatelessWidget {
           SliverSafeArea(
             top: false,
             sliver: SliverToBoxAdapter(
-              child: _SettingsBody(_settingsCubit),
+              child: _SettingsBody(_settingsCubit, _favoritesCubit),
             ),
           ),
         ],
@@ -52,9 +61,10 @@ class _SliverSettingsAppBar extends StatelessWidget {
 }
 
 class _SettingsBody extends StatelessWidget {
-  const _SettingsBody(this._settingsCubit);
+  const _SettingsBody(this._settingsCubit, this._favoritesCubit);
 
   final SettingsCubit _settingsCubit;
+  final FavoritesCubit _favoritesCubit;
 
   static const List<String> _fonts = [
     'Crimson Pro',
@@ -79,6 +89,18 @@ class _SettingsBody extends StatelessWidget {
   static final Uri _sourceCodeUrl = AppUris.projectUri;
   static final Uri _issueTrackerUrl =
       AppUris.projectUri.replace(path: '${AppUris.projectUri.path}/issues');
+
+  String _syncStatus(BuildContext context, FavoritesState state) {
+    if (state.syncError case final error?) {
+      return context.l10n.serverSyncFailedWith(error);
+    }
+    if (state.lastSyncedAt case final lastSyncedAt?) {
+      return context.l10n.serverSyncLastSynced(
+        lastSyncedAt.relativeTime(context),
+      );
+    }
+    return context.l10n.serverSyncNever;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -332,6 +354,50 @@ class _SettingsBody extends StatelessWidget {
                 );
                 if (confirm ?? false) await _settingsCubit.clearVisited();
               },
+            ),
+            const Divider(),
+            Padding(
+              padding: AppSpacing.defaultTilePadding,
+              child: Text(
+                context.l10n.serverSync,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.secondary,
+                    ),
+              ),
+            ),
+            BlocBuilder<FavoritesCubit, FavoritesState>(
+              bloc: _favoritesCubit,
+              builder: (context, favoritesState) => Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ListTile(
+                    title: Text(context.l10n.serverSyncEndpoint),
+                    subtitle: Text(
+                      favoritesState.syncEndpoint ??
+                          context.l10n.serverSyncNotConfigured,
+                    ),
+                    trailing: const Icon(Icons.edit_outlined),
+                    onTap: () async => context.push<void>(
+                      AppRoute.syncSettingsDialog.location(),
+                    ),
+                  ),
+                  if (favoritesState.syncEndpoint != null)
+                    ListTile(
+                      title: Text(context.l10n.serverSyncNow),
+                      subtitle: Text(_syncStatus(context, favoritesState)),
+                      trailing: favoritesState.syncPending
+                          ? const SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator.adaptive(
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : null,
+                      onTap: () => unawaited(_favoritesCubit.syncNow()),
+                    ),
+                ],
+              ),
             ),
             const Divider(),
             Padding(
