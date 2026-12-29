@@ -22,7 +22,7 @@ enum ItemAction<T extends MenuItem<S>, S> implements MenuItem<ItemState> {
   delete,
   reply,
   select,
-  copy(options: ItemValue.values),
+  copy,
   share(options: ItemValue.values),
   translateComments;
 
@@ -93,7 +93,7 @@ enum ItemAction<T extends MenuItem<S>, S> implements MenuItem<ItemState> {
       ItemAction.delete => context.l10n.delete,
       ItemAction.reply => context.l10n.reply,
       ItemAction.select => context.l10n.select,
-      ItemAction.copy => context.l10n.copy,
+      ItemAction.copy => context.l10n.copyDiscussionLink,
       ItemAction.share => context.l10n.share,
       ItemAction.translateComments => context.l10n.translateComments,
     };
@@ -166,15 +166,7 @@ enum ItemAction<T extends MenuItem<S>, S> implements MenuItem<ItemState> {
           extra: itemCubit.state.data!.text,
         );
       case ItemAction.copy:
-        final valueAction = option as ItemValue? ??
-            await context.push(
-              AppRoute.itemValueDialog.location(parameters: {'id': id}),
-              extra: context.l10n.copy,
-            );
-
-        if (valueAction != null) {
-          await itemCubit.copy(valueAction.value(itemCubit)!);
-        }
+        await itemCubit.copy(ItemValue.itemLink.value(itemCubit)!);
       case ItemAction.share:
         final valueAction = option as ItemValue? ??
             await context.push(
