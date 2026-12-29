@@ -6,11 +6,11 @@ import 'package:glider/common/interfaces/menu_item.dart';
 import 'package:glider/item/cubit/item_cubit.dart';
 import 'package:glider/item/models/item_value.dart';
 import 'package:glider/item/models/vote_type.dart';
+import 'package:glider/item/widgets/translate_dialog.dart';
 import 'package:glider/l10n/extensions/app_localizations_extension.dart';
 import 'package:glider/settings/cubit/settings_cubit.dart';
 import 'package:glider_domain/glider_domain.dart';
 import 'package:go_router/go_router.dart';
-import 'package:glider/item/widgets/translate_comments_dialog.dart';
 
 enum ItemAction<T extends MenuItem<S>, S> implements MenuItem<ItemState> {
   visit,
@@ -24,7 +24,7 @@ enum ItemAction<T extends MenuItem<S>, S> implements MenuItem<ItemState> {
   select,
   copy,
   share(options: ItemValue.values),
-  translateComments;
+  translate;
 
   const ItemAction({this.options});
 
@@ -70,9 +70,8 @@ enum ItemAction<T extends MenuItem<S>, S> implements MenuItem<ItemState> {
         !item.isDeleted && item.type != ItemType.job && authState.isLoggedIn,
       ItemAction.select => item.text != null,
       ItemAction.copy || ItemAction.share => true,
-      ItemAction.translateComments => !item.isDeleted &&
-          item.childIds != null &&
-          item.childIds!.isNotEmpty,
+      ItemAction.translate =>
+        !item.isDeleted && (item.text?.trim().isNotEmpty ?? false),
     };
   }
 
@@ -95,7 +94,7 @@ enum ItemAction<T extends MenuItem<S>, S> implements MenuItem<ItemState> {
       ItemAction.select => context.l10n.select,
       ItemAction.copy => context.l10n.copyDiscussionLink,
       ItemAction.share => context.l10n.share,
-      ItemAction.translateComments => context.l10n.translateComments,
+      ItemAction.translate => context.l10n.translate,
     };
   }
 
@@ -120,7 +119,7 @@ enum ItemAction<T extends MenuItem<S>, S> implements MenuItem<ItemState> {
       ItemAction.select => Icons.select_all_outlined,
       ItemAction.copy => Icons.copy_outlined,
       ItemAction.share => Icons.adaptive.share_outlined,
-      ItemAction.translateComments => Icons.translate_outlined,
+      ItemAction.translate => Icons.translate_outlined,
     };
   }
 
@@ -182,10 +181,10 @@ enum ItemAction<T extends MenuItem<S>, S> implements MenuItem<ItemState> {
                 : null,
           );
         }
-      case ItemAction.translateComments:
+      case ItemAction.translate:
         await showDialog<void>(
           context: context,
-          builder: (_) => TranslateCommentsDialog(itemCubit: itemCubit),
+          builder: (_) => TranslateDialog(itemCubit.state.data!.text!),
         );
     }
   }
