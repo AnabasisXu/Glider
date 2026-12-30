@@ -5,17 +5,19 @@ import 'package:glider/common/translation/translation_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-http.Response _bilibiliReply(String content) => http.Response(
-      jsonEncode({
-        'choices': [
-          {
-            'message': {'role': 'assistant', 'content': content},
-          },
-        ],
-      }),
+http.Response _jsonReply(Object body) => http.Response.bytes(
+      utf8.encode(jsonEncode(body)),
       200,
       headers: {'content-type': 'application/json'},
     );
+
+http.Response _bilibiliReply(String content) => _jsonReply({
+      'choices': [
+        {
+          'message': {'role': 'assistant', 'content': content},
+        },
+      ],
+    });
 
 void main() {
   group(TranslationService, () {
@@ -60,16 +62,12 @@ void main() {
           if (request.url.host.contains('bilibili')) {
             return http.Response('rate limited', 503);
           }
-          return http.Response(
-            jsonEncode([
-              [
-                ['译文', 'source', null, null, 10],
-                [' 续句', 'source2', null, null, 10],
-              ],
-            ]),
-            200,
-            headers: {'content-type': 'application/json'},
-          );
+          return _jsonReply([
+            [
+              ['译文', 'source', null, null, 10],
+              [' 续句', 'source2', null, null, 10],
+            ],
+          ]);
         }),
       );
 
