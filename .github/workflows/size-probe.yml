@@ -30,34 +30,14 @@ jobs:
             -dname "CN=Glider Size Probe, O=Probe, C=NL"
           printf 'storeFile=%s\nstorePassword=probe123\nkeyAlias=probe\nkeyPassword=probe123\n' \
             "$RUNNER_TEMP/probe.jks" > android/key.properties
-      - name: Build release without app R8
-        shell: bash
-        run: |
-          mkdir -p probe
-          fvm flutter build apk --release
-          cp build/app/outputs/apk/release/app-release.apk probe/no-r8-fat.apk
-          fvm flutter build apk --release --split-per-abi
-          for f in build/app/outputs/apk/release/*-release.apk; do
-            cp "$f" "probe/$(basename "$f" -release.apk)-no-r8.apk"
-          done
-      - name: Enable app R8 and compileSdk 34
+      - name: Disable library R8 and raise compileSdk
         shell: bash
         run: |
           python3 - <<'EOF'
           import pathlib
           app = pathlib.Path('android/app/build.gradle')
-          text = app.read_text()
-          text = text.replace('compileSdk flutter.compileSdkVersion', 'compileSdk 34', 1)
-          old = """        release {
-            signingConfig signingConfigs.release"""
-          new = """        release {
-            signingConfig signingConfigs.release
-            minifyEnabled true
-            shrinkResources true"""
-          assert old in text
-          text = text.replace(old, new, 1)
-          app.write_text(text)
-
+          app.write_text(app.read_text().replace(
+              'compileSdk flutter.compileSdkVersion', 'compileSdk 34', 1))
           root = pathlib.Path('android/build.gradle')
           root.write_text(root.read_text() + """
           subprojects { subproject ->
@@ -70,7 +50,34 @@ jobs:
           }
           """)
           EOF
-          grep -n 'compileSdk\|minifyEnabled' android/app/build.gradle
+          grep -n 'compileSdk' android/app/build.gradle
+      - name: Build release without app R8
+        shell: bash
+        run: |
+          mkdir -p probe
+          fvm flutter build apk --release
+          cp build/app/outputs/apk/release/app-release.apk probe/no-r8-fat.apk
+          fvm flutter build apk --release --split-per-abi
+          for f in build/app/outputs/apk/release/*-release.apk; do
+            cp "$f" "probe/$(basename "$f" -release.apk)-no-r8.apk"
+          done
+      - name: Enable app R8
+        shell: bash
+        run: |
+          python3 - <<'EOF'
+          import pathlib
+          app = pathlib.Path('android/app/build.gradle')
+          text = app.read_text()
+          old = """        release {
+            signingConfig signingConfigs.release"""
+          new = """        release {
+            signingConfig signingConfigs.release
+            minifyEnabled true
+            shrinkResources true"""
+          assert old in text
+          app.write_text(text.replace(old, new, 1))
+          EOF
+          grep -n 'minifyEnabled' android/app/build.gradle
       - name: Build release with app R8
         shell: bash
         run: |
