@@ -2,12 +2,17 @@ import 'dart:ui';
 
 import 'package:glider_data/glider_data.dart';
 import 'package:glider_domain/src/entities/theme_mode.dart';
+import 'package:glider_domain/src/entities/translation_settings.dart';
 import 'package:material_color_utilities/scheme/variant.dart';
 
 class SettingsRepository {
-  const SettingsRepository(this._sharedPreferencesService);
+  const SettingsRepository(
+    this._sharedPreferencesService,
+    this._secureStorageService,
+  );
 
   final SharedPreferencesService _sharedPreferencesService;
+  final SecureStorageService _secureStorageService;
 
   Future<ThemeMode?> getThemeMode() async {
     final value = await _sharedPreferencesService.getThemeMode();

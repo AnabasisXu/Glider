@@ -205,14 +205,22 @@ class _ItemTileState extends State<ItemTile>
                       onTapUpvote: settingsState.useActionButtons &&
                               ItemAction.upvote
                                   .isVisible(state, authState, settingsState)
-                          ? () async => ItemAction.upvote
-                              .execute(context, _itemCubit, widget._authCubit)
+                          ? () async => ItemAction.upvote.execute(
+                                context,
+                                _itemCubit,
+                                widget._authCubit,
+                                settingsCubit: widget._settingsCubit,
+                              )
                           : null,
                       onTapFavorite: settingsState.useActionButtons &&
                               ItemAction.favorite
                                   .isVisible(state, authState, settingsState)
-                          ? () async => ItemAction.favorite
-                              .execute(context, _itemCubit, widget._authCubit)
+                          ? () async => ItemAction.favorite.execute(
+                                context,
+                                _itemCubit,
+                                widget._authCubit,
+                                settingsCubit: widget._settingsCubit,
+                              )
                           : null,
                     ),
                   );

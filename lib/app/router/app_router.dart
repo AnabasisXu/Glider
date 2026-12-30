@@ -11,6 +11,7 @@ import 'package:glider/favorites/view/favorites_shell_page.dart';
 import 'package:glider/inbox/view/inbox_shell_page.dart';
 import 'package:glider/item/view/item_page.dart';
 import 'package:glider/item/widgets/item_value_dialog.dart';
+import 'package:glider/item_tree/view/translate_comments_page.dart';
 import 'package:glider/navigation_shell/widgets/navigation_shell_scaffold.dart';
 import 'package:glider/reply/view/reply_page.dart';
 import 'package:glider/settings/view/filters_dialog.dart';
@@ -208,6 +209,21 @@ class AppRouter {
                   child: ReplyPage(
                     appContainer.replyCubitFactory,
                     appContainer.authCubit,
+                    appContainer.settingsCubit,
+                    id: int.parse(state.uri.queryParameters['id']!),
+                  ),
+                ),
+                parentNavigatorKey: rootNavigatorKey,
+              ),
+              GoRoute(
+                path: AppRoute.translateComments.path,
+                pageBuilder: (context, state) => MaterialPage<void>(
+                  fullscreenDialog: true,
+                  child: TranslateCommentsPage(
+                    appContainer.itemRepository,
+                    appContainer.itemTreeCubitFactory(
+                      int.parse(state.uri.queryParameters['id']!),
+                    ),
                     appContainer.settingsCubit,
                     id: int.parse(state.uri.queryParameters['id']!),
                   ),

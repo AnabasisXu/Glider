@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:glider/app/models/app_route.dart';
 import 'package:glider/common/constants/app_spacing.dart';
 import 'package:glider/common/constants/app_uris.dart';
+import 'package:glider/common/extensions/translation_extension.dart';
 import 'package:glider/common/extensions/uri_extension.dart';
 import 'package:glider/common/widgets/preview_card.dart';
 import 'package:glider/item/models/item_style.dart';
@@ -12,6 +13,7 @@ import 'package:glider/item/models/vote_type.dart';
 import 'package:glider/item/widgets/item_data_tile.dart';
 import 'package:glider/l10n/extensions/app_localizations_extension.dart';
 import 'package:glider/settings/cubit/settings_cubit.dart';
+import 'package:glider/settings/view/custom_translation_dialog.dart';
 import 'package:glider/settings/extensions/theme_mode_extension.dart';
 import 'package:glider/settings/extensions/variant_extension.dart';
 import 'package:glider/settings/widgets/menu_list_tile.dart';
@@ -337,6 +339,41 @@ class _SettingsBody extends StatelessWidget {
                 );
                 if (confirm ?? false) await _settingsCubit.clearVisited();
               },
+            ),
+            const Divider(),
+            Padding(
+              padding: AppSpacing.defaultTilePadding,
+              child: Text(
+                context.l10n.translation,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.secondary,
+                    ),
+              ),
+            ),
+            MenuListTile<TranslationTier>(
+              title: Text(context.l10n.translationTier),
+              trailing: Text(state.translationTier.label(context)),
+              onChanged: _settingsCubit.setTranslationTier,
+              values: TranslationTier.values,
+              selected: (value) => state.translationTier == value,
+              childBuilder: (value) => Text(value.label(context)),
+            ),
+            MenuListTile<TranslationProvider>(
+              title: Text(context.l10n.translationProvider),
+              trailing: Text(state.translationProvider.label(context)),
+              onChanged: _settingsCubit.setTranslationProvider,
+              values: TranslationProvider.values,
+              selected: (value) => state.translationProvider == value,
+              childBuilder: (value) => Text(value.label(context)),
+            ),
+            ListTile(
+              title: Text(context.l10n.customTranslationApi),
+              subtitle: Text(state.customTranslationUrl ?? ''),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => showDialog<void>(
+                context: context,
+                builder: (_) => CustomTranslationDialog(_settingsCubit),
+              ),
             ),
             const Divider(),
             Padding(

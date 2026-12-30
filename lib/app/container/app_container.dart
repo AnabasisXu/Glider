@@ -59,6 +59,7 @@ class AppContainer {
     this.inboxCubit,
     this.userCubitFactory,
     this.userItemSearchBlocFactory,
+    this.itemRepository,
   );
 
   static Future<AppContainer> create() async {
@@ -88,7 +89,10 @@ class AppContainer {
     );
     final packageRepository =
         PackageRepository(sharedPreferencesService, packageInfo);
-    final settingsRepository = SettingsRepository(sharedPreferencesService);
+    final settingsRepository = SettingsRepository(
+      sharedPreferencesService,
+      secureStorageService,
+    );
     final userRepository = UserRepository(hackerNewsApiService);
     final userInteractionRepository = UserInteractionRepository(
       hackerNewsWebsiteService,
@@ -129,6 +133,7 @@ class AppContainer {
         username: username,
       ),
       (username) => UserItemSearchBloc(itemRepository, username: username),
+      itemRepository,
     );
   }
 
@@ -149,4 +154,5 @@ class AppContainer {
   final InboxCubit inboxCubit;
   final UserCubitFactory userCubitFactory;
   final UserItemSearchBlocFactory userItemSearchBlocFactory;
+  final ItemRepository itemRepository;
 }

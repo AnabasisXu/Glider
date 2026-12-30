@@ -6,6 +6,7 @@ class SecureStorageService {
   final FlutterSecureStorage _flutterSecureStorage;
 
   static const String _userCookieKey = 'userCookie';
+  static const String _translationApiKeyKey = 'translationApiKey';
 
   Future<String?> getUserCookie() async =>
       _flutterSecureStorage.read(key: _userCookieKey);
@@ -15,4 +16,13 @@ class SecureStorageService {
 
   Future<void> clearUserCookie() async =>
       _flutterSecureStorage.delete(key: _userCookieKey);
+
+  Future<String?> getTranslationApiKey() async =>
+      _flutterSecureStorage.read(key: _translationApiKeyKey);
+
+  Future<void> setTranslationApiKey(String value) async =>
+      _flutterSecureStorage.write(key: _translationApiKeyKey, value: value);
+
+  Future<void> clearTranslationApiKey() async =>
+      _flutterSecureStorage.delete(key: _translationApiKeyKey);
 }

@@ -110,79 +110,30 @@
     "autofillTitle": "Autofill title",
     "emptyError": "This field cannot be empty.",
     "bothEmptyError": "This field and {otherField} cannot both be empty.",
-    "@bothEmptyError": {
-        "placeholders": {
-            "otherField": {
-                "type": "String"
-            }
-        }
-    },
+    "@bothEmptyError": {"placeholders": {"otherField": {"type": "String"}}},
     "tooLongError": "Value must have a length less than or equal to {maxLength}",
-    "@tooLongError": {
-        "placeholders": {
-            "maxLength": {
-                "type": "int"
-            }
-        }
-    },
+    "@tooLongError": {"placeholders": {"maxLength": {"type": "int"}}},
     "invalidUrlError": "This field requires a valid URL address.",
     "blocked": "[blocked]",
     "deleted": "[deleted]",
     "fromYear": "from {year}",
-    "@fromYear": {
-        "placeholders": {
-            "year": {
-                "type": "String"
-            }
-        }
-    },
+    "@fromYear": {"placeholders": {"year": {"type": "String"}}},
     "sinceDate": "since {date}",
-    "@sinceDate": {
-        "placeholders": {
-            "date": {
-                "type": "DateTime",
-                "format": "yMMMMd"
-            }
-        }
-    },
+    "@sinceDate": {"placeholders": {"date": {"type": "DateTime", "format": "yMMMMd"}}},
     "loadParent": "Load parent",
     "goToParent": "Go to parent",
     "previousRootChild": "Previous top-level comment",
     "nextRootChild": "Next top-level comment",
     "similarDiscussions": "Similar discussions",
     "newDescendants": "{count} new {count, plural, one{comment} other{comments}}",
-    "@newDescendants": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
+    "@newDescendants": {"placeholders": {"count": {"type": "int"}}},
     "preview": "Preview",
     "quoteParent": "Quote parent",
     "dateRangeCustom": "Custom",
     "dateRangeCustomSingle": "{date}",
-    "@dateRangeCustomSingle": {
-        "placeholders": {
-            "date": {
-                "type": "DateTime",
-                "format": "yMMMd"
-            }
-        }
-    },
+    "@dateRangeCustomSingle": {"placeholders": {"date": {"type": "DateTime", "format": "yMMMd"}}},
     "dateRangeCustomMulti": "{startDate} to {endDate}",
-    "@dateRangeCustomMulti": {
-        "placeholders": {
-            "startDate": {
-                "type": "DateTime",
-                "format": "yMMMd"
-            },
-                "endDate": {
-                "type": "DateTime",
-                "format": "yMMMd"
-            }
-        }
-    },
+    "@dateRangeCustomMulti": {"placeholders": {"startDate": {"type": "DateTime", "format": "yMMMd"}, "endDate": {"type": "DateTime", "format": "yMMMd"}}},
     "dateRangePastDay": "Past day",
     "dateRangePast3Days": "Past 3 days",
     "dateRangePastWeek": "Past week",
@@ -193,5 +144,23 @@
     "moderator": "mod",
     "exModerator": "ex-mod",
     "bot": "bot",
-    "purrfect": "purrfect"
+    "purrfect": "purrfect",
+    "translationTier": "Translation quality",
+    "translationTierFast": "Fast",
+    "translationTierBalanced": "Balanced",
+    "translationTierBest": "Best quality",
+    "translationProvider": "Translation provider",
+    "translationProviderBilibili": "Bilibili",
+    "translationProviderCustom": "Custom API",
+    "customTranslationApi": "Custom API",
+    "customTranslationEndpoint": "Endpoint URL",
+    "customTranslationModel": "Model",
+    "customTranslationApiKey": "API key",
+    "testConnection": "Test connection",
+    "connectionWorks": "Connection works",
+    "translateComments": "Translate comments",
+    "translating": "Translating",
+    "showOriginal": "Show original",
+    "showTranslation": "Show translation",
+    "connectionFailed": "Connection failed"
 }

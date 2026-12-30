@@ -50,6 +50,7 @@ class ItemBottomSheet extends StatelessWidget {
                           actionContext,
                           _itemCubit,
                           _authCubit,
+                          settingsCubit: _settingsCubit,
                         );
                       },
                     ),

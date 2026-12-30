@@ -51,6 +51,13 @@ class SettingsCubit extends Cubit<SettingsState>
         await _settingsRepository.getUseNavigationDrawer();
     final wordFilters = await _settingsRepository.getWordFilters();
     final domainFilters = await _settingsRepository.getDomainFilters();
+    final translationTier = await _settingsRepository.getTranslationTier();
+    final translationProvider =
+        await _settingsRepository.getTranslationProvider();
+    final customTranslationUrl =
+        await _settingsRepository.getCustomTranslationUrl();
+    final customTranslationModel =
+        await _settingsRepository.getCustomTranslationModel();
     safeEmit(
       state.copyWith(
         themeMode: themeMode != null ? () => themeMode : null,
@@ -79,6 +86,14 @@ class SettingsCubit extends Cubit<SettingsState>
             useNavigationDrawer != null ? () => useNavigationDrawer : null,
         wordFilters: wordFilters != null ? () => wordFilters : null,
         domainFilters: domainFilters != null ? () => domainFilters : null,
+        translationTier: translationTier != null ? () => translationTier : null,
+        translationProvider:
+            translationProvider != null ? () => translationProvider : null,
+        customTranslationUrl:
+            customTranslationUrl != null ? () => customTranslationUrl : null,
+        customTranslationModel: customTranslationModel != null
+            ? () => customTranslationModel
+            : null,
         appVersion: _packageRepository.getVersion,
       ),
     );
@@ -313,4 +328,49 @@ class SettingsCubit extends Cubit<SettingsState>
       emitPresentation(const SettingsActionFailedEvent());
     }
   }
+
+  Future<void> setTranslationTier(TranslationTier value) async {
+    await _settingsRepository.setTranslationTier(value: value);
+    final translationTier = await _settingsRepository.getTranslationTier();
+
+    if (translationTier != null) {
+      safeEmit(
+        state.copyWith(translationTier: () => translationTier),
+      );
+    }
+  }
+
+  Future<void> setTranslationProvider(TranslationProvider value) async {
+    await _settingsRepository.setTranslationProvider(value: value);
+    final translationProvider =
+        await _settingsRepository.getTranslationProvider();
+
+    if (translationProvider != null) {
+      safeEmit(
+        state.copyWith(translationProvider: () => translationProvider),
+      );
+    }
+  }
+
+  Future<void> setCustomTranslationUrl(String value) async {
+    await _settingsRepository.setCustomTranslationUrl(value: value);
+    final customTranslationUrl =
+        await _settingsRepository.getCustomTranslationUrl();
+    safeEmit(state.copyWith(customTranslationUrl: () => customTranslationUrl));
+  }
+
+  Future<void> setCustomTranslationModel(String value) async {
+    await _settingsRepository.setCustomTranslationModel(value: value);
+    final customTranslationModel =
+        await _settingsRepository.getCustomTranslationModel();
+    safeEmit(
+      state.copyWith(customTranslationModel: () => customTranslationModel),
+    );
+  }
+
+  Future<String?> getCustomTranslationApiKey() =>
+      _settingsRepository.getCustomTranslationApiKey();
+
+  Future<void> setCustomTranslationApiKey(String value) =>
+      _settingsRepository.setCustomTranslationApiKey(value: value);
 }

@@ -21,6 +21,10 @@ class SettingsState with EquatableMixin {
     this.useNavigationDrawer = false,
     this.wordFilters = const {},
     this.domainFilters = const {},
+    this.translationTier = TranslationTier.balanced,
+    this.translationProvider = TranslationProvider.bilibili,
+    this.customTranslationUrl,
+    this.customTranslationModel,
     this.appVersion,
   });
 
@@ -43,6 +47,10 @@ class SettingsState with EquatableMixin {
   final bool useNavigationDrawer;
   final Set<String> wordFilters;
   final Set<String> domainFilters;
+  final TranslationTier translationTier;
+  final TranslationProvider translationProvider;
+  final String? customTranslationUrl;
+  final String? customTranslationModel;
   final Version? appVersion;
 
   SettingsState copyWith({
@@ -65,6 +73,10 @@ class SettingsState with EquatableMixin {
     bool Function()? useNavigationDrawer,
     Set<String> Function()? wordFilters,
     Set<String> Function()? domainFilters,
+    TranslationTier Function()? translationTier,
+    TranslationProvider Function()? translationProvider,
+    String? Function()? customTranslationUrl,
+    String? Function()? customTranslationModel,
     Version? Function()? appVersion,
   }) =>
       SettingsState(
@@ -105,6 +117,17 @@ class SettingsState with EquatableMixin {
         wordFilters: wordFilters != null ? wordFilters() : this.wordFilters,
         domainFilters:
             domainFilters != null ? domainFilters() : this.domainFilters,
+        translationTier:
+            translationTier != null ? translationTier() : this.translationTier,
+        translationProvider: translationProvider != null
+            ? translationProvider()
+            : this.translationProvider,
+        customTranslationUrl: customTranslationUrl != null
+            ? customTranslationUrl()
+            : this.customTranslationUrl,
+        customTranslationModel: customTranslationModel != null
+            ? customTranslationModel()
+            : this.customTranslationModel,
         appVersion: appVersion != null ? appVersion() : this.appVersion,
       );
 

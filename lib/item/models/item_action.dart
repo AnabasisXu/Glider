@@ -24,7 +24,8 @@ enum ItemAction<T extends MenuItem<S>, S> implements MenuItem<ItemState> {
   select,
   copy,
   share(options: ItemValue.values),
-  translate;
+  translate,
+  translateComments;
 
   const ItemAction({this.options});
 
@@ -72,6 +73,8 @@ enum ItemAction<T extends MenuItem<S>, S> implements MenuItem<ItemState> {
       ItemAction.copy || ItemAction.share => true,
       ItemAction.translate =>
         !item.isDeleted && (item.text?.trim().isNotEmpty ?? false),
+      ItemAction.translateComments =>
+        item.childIds != null && item.childIds!.isNotEmpty,
     };
   }
 
@@ -95,6 +98,7 @@ enum ItemAction<T extends MenuItem<S>, S> implements MenuItem<ItemState> {
       ItemAction.copy => context.l10n.copyDiscussionLink,
       ItemAction.share => context.l10n.share,
       ItemAction.translate => context.l10n.translate,
+      ItemAction.translateComments => context.l10n.translateComments,
     };
   }
 
@@ -120,6 +124,7 @@ enum ItemAction<T extends MenuItem<S>, S> implements MenuItem<ItemState> {
       ItemAction.copy => Icons.copy_outlined,
       ItemAction.share => Icons.adaptive.share_outlined,
       ItemAction.translate => Icons.translate_outlined,
+      ItemAction.translateComments => Icons.forum_outlined,
     };
   }
 
@@ -127,6 +132,7 @@ enum ItemAction<T extends MenuItem<S>, S> implements MenuItem<ItemState> {
     BuildContext context,
     ItemCubit itemCubit,
     AuthCubit authCubit, {
+    SettingsCubit? settingsCubit,
     T? option,
   }) async {
     final id = itemCubit.id;
@@ -181,10 +187,24 @@ enum ItemAction<T extends MenuItem<S>, S> implements MenuItem<ItemState> {
                 : null,
           );
         }
+      case ItemAction.translateComments:
+        await context.push(
+          AppRoute.translateComments.location(parameters: {'id': id}),
+        );
       case ItemAction.translate:
+        final settings = settingsCubit?.state;
+        final apiKey = await settingsCubit?.getCustomTranslationApiKey();
         await showDialog<void>(
           context: context,
-          builder: (_) => TranslateDialog(itemCubit.state.data!.text!),
+          builder: (_) => TranslateDialog(
+            itemCubit.state.data!.text!,
+            tier: settings?.translationTier ?? TranslationTier.balanced,
+            provider:
+                settings?.translationProvider ?? TranslationProvider.bilibili,
+            customUrl: settings?.customTranslationUrl,
+            customModel: settings?.customTranslationModel,
+            customApiKey: apiKey,
+          ),
         );
     }
   }

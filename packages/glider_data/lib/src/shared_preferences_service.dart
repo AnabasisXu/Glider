@@ -24,6 +24,10 @@ class SharedPreferencesService {
   static const String _useNavigationDrawerKey = 'use_navigation_drawer';
   static const String _wordFiltersKey = 'word_filters';
   static const String _domainFiltersKey = 'domain_filters';
+  static const String _translationTierKey = 'translation_tier';
+  static const String _translationProviderKey = 'translation_provider';
+  static const String _customTranslationUrlKey = 'custom_translation_url';
+  static const String _customTranslationModelKey = 'custom_translation_model';
   static const String _lastVersionKey = 'last_version';
   static const String _visitedKey = 'visited';
   static const String _upvotedKey = 'upvoted';
@@ -159,6 +163,30 @@ class SharedPreferencesService {
       return _sharedPreferences.removeElement(_domainFiltersKey, value);
     }
   }
+
+  Future<String?> getTranslationTier() async =>
+      _sharedPreferences.getString(_translationTierKey);
+
+  Future<bool> setTranslationTier({required String value}) async =>
+      _sharedPreferences.setString(_translationTierKey, value);
+
+  Future<String?> getTranslationProvider() async =>
+      _sharedPreferences.getString(_translationProviderKey);
+
+  Future<bool> setTranslationProvider({required String value}) async =>
+      _sharedPreferences.setString(_translationProviderKey, value);
+
+  Future<String?> getCustomTranslationUrl() async =>
+      _sharedPreferences.getString(_customTranslationUrlKey);
+
+  Future<bool> setCustomTranslationUrl({required String value}) async =>
+      _sharedPreferences.setString(_customTranslationUrlKey, value);
+
+  Future<String?> getCustomTranslationModel() async =>
+      _sharedPreferences.getString(_customTranslationModelKey);
+
+  Future<bool> setCustomTranslationModel({required String value}) async =>
+      _sharedPreferences.setString(_customTranslationModelKey, value);
 
   Future<String?> getLastVersion() async =>
       _sharedPreferences.getString(_lastVersionKey);

@@ -3,24 +3,38 @@ import 'package:glider/common/constants/app_spacing.dart';
 import 'package:glider/common/translation/translation_service.dart';
 import 'package:glider/common/widgets/hacker_news_text.dart';
 import 'package:glider/l10n/extensions/app_localizations_extension.dart';
+import 'package:glider_domain/glider_domain.dart';
 
 class TranslateDialog extends StatefulWidget {
   const TranslateDialog(
     this.text, {
-    this.service,
+    this.tier = TranslationTier.balanced,
+    this.provider = TranslationProvider.bilibili,
+    this.customUrl,
+    this.customModel,
+    this.customApiKey,
     super.key,
   });
 
   final String text;
-  final TranslationService? service;
+  final TranslationTier tier;
+  final TranslationProvider provider;
+  final String? customUrl;
+  final String? customModel;
+  final String? customApiKey;
 
   @override
   State<TranslateDialog> createState() => _TranslateDialogState();
 }
 
 class _TranslateDialogState extends State<TranslateDialog> {
-  late final TranslationService _service =
-      widget.service ?? TranslationService();
+  late final TranslationService _service = TranslationService(
+    tier: widget.tier,
+    provider: widget.provider,
+    customUrl: widget.customUrl,
+    customModel: widget.customModel,
+    customApiKey: widget.customApiKey,
+  );
   String? _translation;
   bool _failed = false;
 
@@ -32,9 +46,7 @@ class _TranslateDialogState extends State<TranslateDialog> {
 
   @override
   void dispose() {
-    if (widget.service == null) {
-      _service.close();
-    }
+    _service.close();
     super.dispose();
   }
 

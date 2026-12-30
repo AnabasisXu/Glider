@@ -21,6 +21,8 @@ http.Response _bilibiliReply(String content) => _jsonReply({
 
 void main() {
   group(TranslationService, () {
+    setUp(TranslationService.clearCache);
+
     test('translates through the Bilibili endpoint', () async {
       late http.Request captured;
       var calls = 0;
@@ -73,6 +75,7 @@ void main() {
 
       expect(await service.translate('source'), '译文 续句');
       expect(hosts, [
+        'index-translate.bilibili.com',
         'index-translate.bilibili.com',
         'translate.googleapis.com',
       ]);
