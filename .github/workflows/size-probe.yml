@@ -21,15 +21,27 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
-      - name: Throwaway signing config
+      - name: Configure signing
         shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
-          keytool -genkeypair -v -keystore "$RUNNER_TEMP/probe.jks" \
-            -alias probe -keyalg RSA -keysize 2048 -validity 3650 \
-            -storepass probe123 -keypass probe123 \
-            -dname "CN=Glider Size Probe, O=Probe, C=NL"
-          printf 'storeFile=%s\nstorePassword=probe123\nkeyAlias=probe\nkeyPassword=probe123\n' \
-            "$RUNNER_TEMP/probe.jks" > android/key.properties
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "no release signing secrets; falling back to a throwaway key"
+            keytool -genkeypair -v -keystore "$RUNNER_TEMP/probe.jks" \
+              -alias probe -keyalg RSA -keysize 2048 -validity 3650 \
+              -storepass probe123 -keypass probe123 \
+              -dname "CN=Glider Size Probe, O=Probe, C=NL"
+            printf 'storeFile=%s\nstorePassword=probe123\nkeyAlias=probe\nkeyPassword=probe123\n' \
+              "$RUNNER_TEMP/probe.jks" > android/key.properties
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/release.jks" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
       - name: Patch gradle for release without app R8
         shell: bash
         run: |
@@ -56,9 +68,9 @@ jobs:
         shell: bash
         run: |
           mkdir -p probe
-          fvm flutter build apk --release
+          fvm flutter build apk --release --build-number=${{ github.run_number }}
           cp build/app/outputs/apk/release/app-release.apk probe/no-r8-fat.apk
-          fvm flutter build apk --release --split-per-abi
+          fvm flutter build apk --release --split-per-abi --build-number=${{ github.run_number }}
           for f in build/app/outputs/apk/release/*-release.apk; do
             cp "$f" "probe/$(basename "$f" -release.apk)-no-r8.apk"
           done
@@ -87,9 +99,9 @@ jobs:
         continue-on-error: true
         shell: bash
         run: |
-          fvm flutter build apk --release
+          fvm flutter build apk --release --build-number=${{ github.run_number }}
           cp build/app/outputs/apk/release/app-release.apk probe/r8-fat.apk
-          fvm flutter build apk --release --split-per-abi
+          fvm flutter build apk --release --split-per-abi --build-number=${{ github.run_number }}
           for f in build/app/outputs/apk/release/*-release.apk; do
             cp "$f" "probe/$(basename "$f" -release.apk)-r8.apk"
           done

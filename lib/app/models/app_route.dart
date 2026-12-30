@@ -12,7 +12,7 @@ enum AppRoute {
   item,
   edit(parent: item),
   reply(parent: item),
-  translateComments,
+  translateComments(parent: item),
   itemValueDialog(parent: item),
   user,
   userValueDialog(parent: user),
