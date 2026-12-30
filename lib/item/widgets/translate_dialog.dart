@@ -7,18 +7,20 @@ import 'package:glider/l10n/extensions/app_localizations_extension.dart';
 class TranslateDialog extends StatefulWidget {
   const TranslateDialog(
     this.text, {
-    this.service = const TranslationService(),
+    this.service,
     super.key,
   });
 
   final String text;
-  final TranslationService service;
+  final TranslationService? service;
 
   @override
   State<TranslateDialog> createState() => _TranslateDialogState();
 }
 
 class _TranslateDialogState extends State<TranslateDialog> {
+  late final TranslationService _service =
+      widget.service ?? TranslationService();
   String? _translation;
   bool _failed = false;
 
@@ -28,9 +30,17 @@ class _TranslateDialogState extends State<TranslateDialog> {
     _translate();
   }
 
+  @override
+  void dispose() {
+    if (widget.service == null) {
+      _service.close();
+    }
+    super.dispose();
+  }
+
   Future<void> _translate() async {
     try {
-      final translation = await widget.service.translate(widget.text);
+      final translation = await _service.translate(widget.text);
       if (!mounted) return;
       setState(() => _translation = translation);
     } on Object {

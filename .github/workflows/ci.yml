@@ -25,6 +25,8 @@ jobs:
           cache: gradle
       - name: Run static analysis checks
         run: melos lint
+      - name: Run tests
+        run: flutter test test
       - name: Build Android APK (profile)
         run: fvm flutter build apk --profile
       - name: Upload APK (profile) artifact

@@ -3,7 +3,11 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class TranslationService {
-  const TranslationService();
+  TranslationService({http.Client? client}) : _client = client ?? http.Client();
+
+  final http.Client _client;
+
+  void close() => _client.close();
 
   static const _bilibiliEndpoint =
       'https://index-translate.bilibili.com/v1/chat/completions';
@@ -40,7 +44,7 @@ class TranslationService {
   }
 
   Future<String> _translateWithBilibili(String text) async {
-    final response = await http
+    final response = await _client
         .post(
           Uri.parse(_bilibiliEndpoint),
           headers: const <String, String>{
@@ -72,8 +76,8 @@ class TranslationService {
       throw TranslationException('Bilibili returned ${response.statusCode}');
     }
 
-    final body = jsonDecode(utf8.decode(response.bodyBytes))
-        as Map<String, dynamic>;
+    final body =
+        jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
     final choices =
         (body['choices'] as List<dynamic>).cast<Map<String, dynamic>>();
     final message = choices.first['message'] as Map<String, dynamic>;
@@ -90,7 +94,7 @@ class TranslationService {
         'q': text,
       },
     );
-    final response = await http.get(uri).timeout(_timeout);
+    final response = await _client.get(uri).timeout(_timeout);
     if (response.statusCode != 200) {
       throw TranslationException('Google returned ${response.statusCode}');
     }

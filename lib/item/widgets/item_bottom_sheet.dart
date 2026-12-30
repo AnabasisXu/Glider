@@ -43,9 +43,11 @@ class ItemBottomSheet extends StatelessWidget {
                           ? const Icon(Icons.chevron_right)
                           : null,
                       onTap: () async {
+                        final actionContext =
+                            Navigator.of(context, rootNavigator: true).context;
                         context.pop();
                         await action.execute(
-                          context,
+                          actionContext,
                           _itemCubit,
                           _authCubit,
                         );
