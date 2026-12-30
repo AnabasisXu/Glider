@@ -30,18 +30,6 @@ jobs:
             -dname "CN=Glider Size Probe, O=Probe, C=NL"
           printf 'storeFile=%s\nstorePassword=probe123\nkeyAlias=probe\nkeyPassword=probe123\n' \
             "$RUNNER_TEMP/probe.jks" > android/key.properties
-      - name: Raise plugin compileSdk
-        shell: bash
-        run: |
-          cat >> android/build.gradle <<'EOF'
-
-          subprojects { subproject ->
-              subproject.pluginManager.withPlugin('com.android.library') {
-                  subproject.android.compileSdk 34
-              }
-          }
-          EOF
-          tail -8 android/build.gradle
       - name: Build release with library R8 only
         shell: bash
         run: |
