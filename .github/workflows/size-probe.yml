@@ -30,15 +30,13 @@ jobs:
             -dname "CN=Glider Size Probe, O=Probe, C=NL"
           printf 'storeFile=%s\nstorePassword=probe123\nkeyAlias=probe\nkeyPassword=probe123\n' \
             "$RUNNER_TEMP/probe.jks" > android/key.properties
-      - name: Disable library R8 and raise compileSdk
+      - name: Patch gradle for release without app R8
         shell: bash
         run: |
-          python3 - <<'EOF'
-          import pathlib
-          app = pathlib.Path('android/app/build.gradle')
-          app.write_text(app.read_text().replace(
-              'compileSdk flutter.compileSdkVersion', 'compileSdk 34', 1))
-          patch = '''
+          sed -i 's/compileSdk flutter.compileSdkVersion/compileSdk 34/' android/app/build.gradle
+          grep -n 'compileSdk' android/app/build.gradle
+          cat >> android/build.gradle <<'EOF'
+
           subprojects { subproject ->
               if (subproject.path == ':app') return
               def configureNoR8 = {
@@ -53,11 +51,7 @@ jobs:
                   subproject.afterEvaluate { configureNoR8() }
               }
           }
-          '''
-          root = pathlib.Path('android/build.gradle')
-          root.write_text(root.read_text() + patch)
           EOF
-          grep -n 'compileSdk' android/app/build.gradle
       - name: Build release without app R8
         shell: bash
         run: |
@@ -68,24 +62,29 @@ jobs:
           for f in build/app/outputs/apk/release/*-release.apk; do
             cp "$f" "probe/$(basename "$f" -release.apk)-no-r8.apk"
           done
+          ls -l probe
       - name: Enable app R8
         shell: bash
         run: |
-          python3 - <<'EOF'
+          python3 - <<'PYEOF'
           import pathlib
+          import re
           app = pathlib.Path('android/app/build.gradle')
           text = app.read_text()
-          old = """        release {
-            signingConfig signingConfigs.release"""
-          new = """        release {
-            signingConfig signingConfigs.release
-            minifyEnabled true
-            shrinkResources true"""
-          assert old in text
-          app.write_text(text.replace(old, new, 1))
-          EOF
-          grep -n 'minifyEnabled' android/app/build.gradle
+          text, count = re.subn(
+              r'(release \{\n(\s*)signingConfig signingConfigs\.release)',
+              lambda m: m.group(1) + '\n' + m.group(2) + 'minifyEnabled true'
+                  + '\n' + m.group(2) + 'shrinkResources true',
+              text,
+              count=1,
+          )
+          if count != 1:
+              raise SystemExit('release block not found')
+          app.write_text(text)
+          PYEOF
+          grep -n 'minifyEnabled\|shrinkResources' android/app/build.gradle
       - name: Build release with app R8
+        continue-on-error: true
         shell: bash
         run: |
           fvm flutter build apk --release
@@ -96,7 +95,9 @@ jobs:
           done
           ls -l probe
       - name: Upload probes
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: size-probe
           path: probe/*.apk
+          if-no-files-found: warn
