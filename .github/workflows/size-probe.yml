@@ -38,17 +38,24 @@ jobs:
           app = pathlib.Path('android/app/build.gradle')
           app.write_text(app.read_text().replace(
               'compileSdk flutter.compileSdkVersion', 'compileSdk 34', 1))
-          root = pathlib.Path('android/build.gradle')
-          root.write_text(root.read_text() + """
+          patch = '''
           subprojects { subproject ->
-              subproject.afterEvaluate {
+              if (subproject.path == ':app') return
+              def configureNoR8 = {
                   def androidExt = subproject.extensions.findByName('android')
-                  if (androidExt != null && subproject.path != ':app') {
+                  if (androidExt != null) {
                       androidExt.buildTypes.matching { it.name == 'release' }.all { it.minifyEnabled = false }
                   }
               }
+              if (subproject.state.executed) {
+                  configureNoR8()
+              } else {
+                  subproject.afterEvaluate { configureNoR8() }
+              }
           }
-          """)
+          '''
+          root = pathlib.Path('android/build.gradle')
+          root.write_text(root.read_text() + patch)
           EOF
           grep -n 'compileSdk' android/app/build.gradle
       - name: Build release without app R8
