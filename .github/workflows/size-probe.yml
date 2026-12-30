@@ -30,22 +30,24 @@ jobs:
             -dname "CN=Glider Size Probe, O=Probe, C=NL"
           printf 'storeFile=%s\nstorePassword=probe123\nkeyAlias=probe\nkeyPassword=probe123\n' \
             "$RUNNER_TEMP/probe.jks" > android/key.properties
-      - name: Build release with library R8 only
+      - name: Build release without app R8
         shell: bash
         run: |
           mkdir -p probe
           fvm flutter build apk --release
-          cp build/app/outputs/apk/release/app-release.apk probe/default-fat.apk
+          cp build/app/outputs/apk/release/app-release.apk probe/no-r8-fat.apk
           fvm flutter build apk --release --split-per-abi
-          cp build/app/outputs/apk/release/*.apk probe/
-          for f in probe/*-release.apk; do mv "$f" "${f%-release.apk}-default.apk"; done
-      - name: Enable R8 shrinking
+          for f in build/app/outputs/apk/release/*-release.apk; do
+            cp "$f" "probe/$(basename "$f" -release.apk)-no-r8.apk"
+          done
+      - name: Enable app R8 and compileSdk 34
         shell: bash
         run: |
           python3 - <<'EOF'
           import pathlib
-          path = pathlib.Path('android/app/build.gradle')
-          text = path.read_text()
+          app = pathlib.Path('android/app/build.gradle')
+          text = app.read_text()
+          text = text.replace('compileSdk flutter.compileSdkVersion', 'compileSdk 34', 1)
           old = """        release {
             signingConfig signingConfigs.release"""
           new = """        release {
@@ -53,10 +55,23 @@ jobs:
             minifyEnabled true
             shrinkResources true"""
           assert old in text
-          path.write_text(text.replace(old, new, 1))
+          text = text.replace(old, new, 1)
+          app.write_text(text)
+
+          root = pathlib.Path('android/build.gradle')
+          root.write_text(root.read_text() + """
+          subprojects { subproject ->
+              subproject.afterEvaluate {
+                  def androidExt = subproject.extensions.findByName('android')
+                  if (androidExt != null && subproject.path != ':app') {
+                      androidExt.buildTypes.matching { it.name == 'release' }.all { it.minifyEnabled = false }
+                  }
+              }
+          }
+          """)
           EOF
-          grep -n 'minifyEnabled' android/app/build.gradle
-      - name: Build release with R8
+          grep -n 'compileSdk\|minifyEnabled' android/app/build.gradle
+      - name: Build release with app R8
         shell: bash
         run: |
           fvm flutter build apk --release
