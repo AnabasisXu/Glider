@@ -137,4 +137,40 @@ class SettingsRepository {
     required bool filter,
   }) async =>
       _sharedPreferencesService.setDomainFilter(value: value, filter: filter);
+
+  Future<TranslationTier?> getTranslationTier() async {
+    final value = await _sharedPreferencesService.getTranslationTier();
+    return value != null ? TranslationTier.values.byName(value) : null;
+  }
+
+  Future<bool> setTranslationTier({required TranslationTier value}) async =>
+      _sharedPreferencesService.setTranslationTier(value: value.name);
+
+  Future<TranslationProvider?> getTranslationProvider() async {
+    final value = await _sharedPreferencesService.getTranslationProvider();
+    return value != null ? TranslationProvider.values.byName(value) : null;
+  }
+
+  Future<bool> setTranslationProvider({
+    required TranslationProvider value,
+  }) async =>
+      _sharedPreferencesService.setTranslationProvider(value: value.name);
+
+  Future<String?> getCustomTranslationUrl() async =>
+      _sharedPreferencesService.getCustomTranslationUrl();
+
+  Future<bool> setCustomTranslationUrl({required String value}) async =>
+      _sharedPreferencesService.setCustomTranslationUrl(value: value);
+
+  Future<String?> getCustomTranslationModel() async =>
+      _sharedPreferencesService.getCustomTranslationModel();
+
+  Future<bool> setCustomTranslationModel({required String value}) async =>
+      _sharedPreferencesService.setCustomTranslationModel(value: value);
+
+  Future<String?> getCustomTranslationApiKey() async =>
+      _secureStorageService.getTranslationApiKey();
+
+  Future<void> setCustomTranslationApiKey({required String value}) async =>
+      _secureStorageService.setTranslationApiKey(value);
 }
