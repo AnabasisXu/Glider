@@ -1,0 +1,73 @@
+name: Size probe
+on:
+  push:
+    paths:
+      - '.github/workflows/size-probe.yml'
+  workflow_dispatch:
+jobs:
+  probe:
+    name: Release size probe
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Bootstrap workspace
+        uses: ./.github/actions/bootstrap
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Throwaway signing config
+        shell: bash
+        run: |
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/probe.jks" \
+            -alias probe -keyalg RSA -keysize 2048 -validity 3650 \
+            -storepass probe123 -keypass probe123 \
+            -dname "CN=Glider Size Probe, O=Probe, C=NL"
+          printf 'storeFile=%s\nstorePassword=probe123\nkeyAlias=probe\nkeyPassword=probe123\n' \
+            "$RUNNER_TEMP/probe.jks" > android/key.properties
+      - name: Build release without R8
+        shell: bash
+        run: |
+          mkdir -p probe
+          fvm flutter build apk --release
+          cp build/app/outputs/apk/release/app-release.apk probe/default-fat.apk
+          fvm flutter build apk --release --split-per-abi
+          cp build/app/outputs/apk/release/*.apk probe/
+          for f in probe/*-release.apk; do mv "$f" "${f%-release.apk}-default.apk"; done
+      - name: Enable R8 shrinking
+        shell: bash
+        run: |
+          python3 - <<'EOF'
+          import pathlib
+          path = pathlib.Path('android/app/build.gradle')
+          text = path.read_text()
+          old = """        release {
+            signingConfig signingConfigs.release"""
+          new = """        release {
+            signingConfig signingConfigs.release
+            minifyEnabled true
+            shrinkResources true"""
+          assert old in text
+          path.write_text(text.replace(old, new, 1))
+          EOF
+          grep -n 'minifyEnabled' android/app/build.gradle
+      - name: Build release with R8
+        shell: bash
+        run: |
+          fvm flutter build apk --release
+          cp build/app/outputs/apk/release/app-release.apk probe/r8-fat.apk
+          fvm flutter build apk --release --split-per-abi
+          for f in build/app/outputs/apk/release/*-release.apk; do
+            cp "$f" "probe/$(basename "$f" -release.apk)-r8.apk"
+          done
+          ls -l probe
+      - name: Upload probes
+        uses: actions/upload-artifact@v4
+        with:
+          name: size-probe
+          path: probe/*.apk
