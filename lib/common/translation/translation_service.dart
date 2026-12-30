@@ -61,7 +61,7 @@ class TranslationService {
       throw const TranslationException('Nothing to translate');
     }
 
-    await for (final chunk in translateChunks(<String>[text])) {
+    await for (final chunk in translateChunks(<String>[text.trim()])) {
       if (chunk.failed) {
         throw const TranslationException('Translation failed');
       }
